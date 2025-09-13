@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python-Powered Web Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .calculator-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-sm mx-4 p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl">
+        <h1 class="text-xl font-bold text-center text-gray-800 dark:text-white mb-4">Python Web Calculator</h1>
+        
+        <!-- Display -->
+        <div class="bg-gray-200 dark:bg-gray-700 rounded-lg p-4 mb-4 text-right">
+            <div id="display" class="text-4xl font-light text-gray-900 dark:text-white break-all">0</div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="grid grid-cols-4 gap-3">
+            <button onclick="clearDisplay()" class="calculator-btn bg-red-500 hover:bg-red-600 text-white p-4 rounded-lg text-xl col-span-2">C</button>
+            <button onclick="backspace()" class="calculator-btn bg-gray-300 dark:bg-gray-600 p-4 rounded-lg text-xl">⌫</button>
+            <button onclick="appendCharacter('/')" class="calculator-btn bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-lg text-xl">÷</button>
+
+            <button onclick="appendCharacter('sin(')" class="calculator-btn bg-gray-300 dark:bg-gray-600 p-4 rounded-lg text-lg">sin</button>
+            <button onclick="appendCharacter('cos(')" class="calculator-btn bg-gray-300 dark:bg-gray-600 p-4 rounded-lg text-lg">cos</button>
+            <button onclick="appendCharacter('tan(')" class="calculator-btn bg-gray-300 dark:bg-gray-600 p-4 rounded-lg text-lg">tan</button>
+            <button onclick="appendCharacter('sqrt(')" class="calculator-btn bg-gray-300 dark:bg-gray-600 p-4 rounded-lg text-xl">√</button>
+            
+            <button onclick="appendCharacter('7')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">7</button>
+            <button onclick="appendCharacter('8')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">8</button>
+            <button onclick="appendCharacter('9')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">9</button>
+            <button onclick="appendCharacter('*')" class="calculator-btn bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-lg text-xl">×</button>
+
+            <button onclick="appendCharacter('4')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">4</button>
+            <button onclick="appendCharacter('5')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">5</button>
+            <button onclick="appendCharacter('6')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">6</button>
+            <button onclick="appendCharacter('-')" class="calculator-btn bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-lg text-xl">−</button>
+
+            <button onclick="appendCharacter('1')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">1</button>
+            <button onclick="appendCharacter('2')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">2</button>
+            <button onclick="appendCharacter('3')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">3</button>
+            <button onclick="appendCharacter('+')" class="calculator-btn bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-lg text-xl">+</button>
+
+            <button onclick="appendCharacter('0')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl col-span-2">0</button>
+            <button onclick="appendCharacter('.')" class="calculator-btn bg-gray-200 dark:bg-gray-700 p-4 rounded-lg text-xl">.</button>
+            <button onclick="calculateResult()" class="calculator-btn bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-lg text-xl">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+
+        function appendCharacter(char) {
+            if (display.textContent === '0' || display.textContent === 'Error') {
+                display.textContent = char;
+            } else {
+                display.textContent += char;
+            }
+        }
+
+        function clearDisplay() {
+            display.textContent = '0';
+        }
+        
+        function backspace() {
+            if (display.textContent.length > 1) {
+                display.textContent = display.textContent.slice(0, -1);
+            } else {
+                display.textContent = '0';
+            }
+        }
+
+        async function calculateResult() {
+            let expression = display.textContent;
+            
+            // For safety and compatibility with Python's math module, we replace UI symbols with code symbols
+            expression = expression.replace(/√/g, 'sqrt').replace(/÷/g, '/').replace(/×/g, '*');
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ expression: expression }),
+                });
+
+                const data = await response.json();
+                display.textContent = data.result;
+
+            } catch (error) {
+                display.textContent = 'Error';
+            }
+        }
+    </script>
+</body>
+</html>
